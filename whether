@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Weather App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-r from-blue-400 to-indigo-600 min-h-screen flex items-center justify-center">
+
+  <div class="bg-white p-6 rounded-2xl shadow-lg w-80 text-center">
+    <h1 class="text-2xl font-bold mb-4">🌤 Weather App</h1>
+
+    <input id="cityInput" type="text" placeholder="Enter city"
+      class="border p-2 w-full rounded mb-3 outline-none" />
+
+    <button onclick="getWeather()"
+      class="bg-blue-500 text-white px-4 py-2 rounded w-full hover:bg-blue-600">
+      Search
+    </button>
+
+    <div id="result" class="mt-5 hidden">
+      <h2 id="cityName" class="text-xl font-semibold"></h2>
+      <p id="temp" class="text-3xl font-bold"></p>
+      <p id="desc" class="text-gray-600"></p>
+      <p id="humidity" class="text-sm text-gray-500"></p>
+    </div>
+  </div>
+
+<script>
+const apiKey = "YOUR_API_KEY_HERE";
+
+async function getWeather() {
+  const city = document.getElementById("cityInput").value;
+
+  if (!city) {
+    alert("Enter city name");
+    return;
+  }
+
+  const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (data.cod !== 200) {
+      alert("City not found");
+      return;
+    }
+
+    document.getElementById("result").classList.remove("hidden");
+    document.getElementById("cityName").innerText = data.name;
+    document.getElementById("temp").innerText = data.main.temp + "°C";
+    document.getElementById("desc").innerText = data.weather[0].description;
+    document.getElementById("humidity").innerText = "Humidity: " + data.main.humidity + "%";
+
+    // Dynamic background
+    if (data.weather[0].main === "Clear") {
+      document.body.className = "bg-yellow-300 min-h-screen flex items-center justify-center";
+    } else if (data.weather[0].main === "Rain") {
+      document.body.className = "bg-gray-500 min-h-screen flex items-center justify-center";
+    } else {
+      document.body.className = "bg-blue-400 min-h-screen flex items-center justify-center";
+    }
+
+  } catch (error) {
+    alert("Error fetching data");
+  }
+}
+</script>
+
+</body>
+</html>
